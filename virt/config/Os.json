@@ -1,11 +1,11 @@
 {
-  "class": "OS",
+  "Class": "OS",
   "CPU_CORE_NUMBER": 1,
   "PTHREAD": 32,
   "PTHREAD_PRIORITY": 32,
   "StartupHook": true,
   "TaskList": [
-    { "name": "TaskIdle1", "Priority": 0, "AutoStart": true, "Cpu": 0 },
-    { "name": "TaskPosix", "Priority": 32, "EventList": [ {"name": "EV1", "Mask":1} ] }
+    { "Name": "TaskIdle1", "Priority": 0, "AutoStart": true, "Cpu": 0 },
+    { "Name": "TaskPosix", "Priority": 32, "EventList": [ {"Name": "EV1", "Mask":1} ] }
   ]
 }

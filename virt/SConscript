@@ -79,7 +79,7 @@ class ApplicationVirt(ApplicationCanApp):
             self.AddPostAction(cmd)
 
     def platform_config(self):
-        self.LIBS += ["LibC", "QemuArmInt", "Arm", "OSAL", "Shell", "VirtRTT", "VFS", "c", "StdTimer"]
+        self.LIBS += ["LibC", "QemuArmInt", "Arm", "OSAL", "Shell", "VirtRTT", "VFS", "c", "StdTimer", "gcc", "nosys"]
         self.LIBS += ["StdTrace"]
         self.CPPPATH += ["$INFRAS", "%s/bsp" % (CWD)]
         self.Append(CPPFLAGS=["-Os", "-mcpu=cortex-a57+nofp"])
@@ -125,7 +125,7 @@ class ApplicationVirtBL(ApplicationCanBL):
     compiler = "Arm64GCC"
 
     def platform_config(self):
-        self.LIBS += ["LibC", "QemuArmInt", "Arm", "OSAL", "Shell", "VirtRTT", "c"]
+        self.LIBS += ["LibC", "QemuArmInt", "Arm", "OSAL", "Shell", "VirtRTT", "c", "gcc", "nosys"]
         self.CPPPATH += ["$INFRAS", "%s/bsp" % (CWD)]
         self.Append(CPPFLAGS=["-Os", "-mcpu=cortex-a57+nofp"])
         self.Append(LINKFLAGS=["-T", "%s/linker-boot.lds" % (CWD), "-Map", "%s/VirtBL.map" % (BUILD_DIR), "-Os"])

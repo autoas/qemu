@@ -1,11 +1,11 @@
 {
-  "class": "MemCluster",
-  "name" : "Os",
-  "clusters": [
-    { "name": "large", "size": 8192, "number": 32 },
-    { "name": "middle", "size": 2048, "number": 64 },
-    { "name": "small", "size": 512, "number": 128 },
-    { "name": "tiny", "size": 128, "number": 128 }
+  "Class": "MemCluster",
+  "Name" : "Os",
+  "Clusters": [
+    { "Name": "large", "Size": 8192, "Number": 32 },
+    { "Name": "middle", "Size": 2048, "Number": 64 },
+    { "Name": "small", "Size": 512, "Number": 128 },
+    { "Name": "tiny", "Size": 128, "Number": 128 }
   ],
-  "comments": "generally for OS posix PTHREAD"
+  "Comments": "generally for OS posix PTHREAD"
 }

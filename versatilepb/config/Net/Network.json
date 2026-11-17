@@ -1,19 +1,19 @@
 {
-  "class": "Net",
+  "Class": "Net",
   "Modules": [
     {
-      "name": "DoIp",
-      "class": "DoIp",
-      "discovery": "224.244.224.245:13400",
-      "max_connections": 3,
-      "targets": [
-        { "name": "P2P", "address": "0xdead" }
+      "Name": "DoIp",
+      "Class": "DoIp",
+      "Discovery": "224.244.224.245:13400",
+      "MaxConnections": 3,
+      "Targets": [
+        { "Name": "P2P", "Address": "0xdead" }
       ],
-      "routines": [
-        { "name": "default", "number": "0x00", "targets": ["P2P"] }
+      "Routines": [
+        { "Name": "default", "Number": "0x00", "Targets": ["P2P"] }
       ],
-      "testers": [
-        { "name": "default", "address": "0xbeef", "routines": ["default"] }
+      "Testers": [
+        { "Name": "default", "Address": "0xbeef", "Routines": ["default"] }
       ]
     }
   ]

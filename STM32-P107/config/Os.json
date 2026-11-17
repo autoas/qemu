@@ -1,15 +1,15 @@
 {
-  "class": "OS",
+  "Class": "OS",
   "StartupHook": true,
   "TaskList": [
-    { "name": "TaskIdle",  "Priority": 0, "AutoStart": true },
-    { "name": "Task10Ms", "Priority": 7 }
+    { "Name": "TaskIdle",  "Priority": 0, "AutoStart": true },
+    { "Name": "Task10Ms", "Priority": 7 }
   ],
   "CounterList": [
-    { "name": "CounterSystem" }
+    { "Name": "CounterSystem" }
   ],
   "AlarmList":[
-    { "name": "Alarm0", "Driver":"CounterSystem",
+    { "Name": "Alarm0", "Driver":"CounterSystem",
       "Action": "ActivateTask", "Task":"Task10Ms",
       "AutoStart": true, "StartTime": 1, "Period": 1 }
   ]

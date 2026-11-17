@@ -154,6 +154,9 @@ class ApplicationVersatilepbCanApp(Application):
 
             binT = target + ".bin"
             objT = target + ".o"
+            # the .bin image is embedded into the next stage, generate it first
+            cmd = "%s/arm-none-eabi-objcopy -O binary %s %s" % (cplPath, target + ".exe", binT)
+            self.AddPostAction(cmd)
             symName = binT.replace(":", "_").replace("/", "_").replace("\\", "_").replace(".", "_")
             cmd = "%s/arm-none-eabi-objcopy -I binary -O elf32-littlearm %s %s --binary-architecture arm" % (
                 cplPath,
@@ -186,9 +189,13 @@ class ApplicationVersatilepbCanApp(Application):
         self.signit()
 
     def config(self):
-        LL_DL = os.getenv("LL_DL")
-        if LL_DL != None:
-            self.Append(CPPDEFINES=["CANTP_LL_DL=%s" % (LL_DL)])
+        # overrides the link layer data length baked into the generated GEN files.
+        # LINK_LAYER_DATA_LENGTH and LL_DL are the old transport agnostic names, still honoured.
+        canTpLinkLayerDataLength = (
+            os.getenv("CANTP_LINK_LAYER_DATA_LENGTH") or os.getenv("LINK_LAYER_DATA_LENGTH") or os.getenv("LL_DL")
+        )
+        if canTpLinkLayerDataLength != None:
+            self.Append(CPPDEFINES=["CANTP_LINK_LAYER_DATA_LENGTH=%s" % (canTpLinkLayerDataLength)])
         self.CPPDEFINES = []
         self.CPPPATH = [f"{RootDir}/app/app/include", "$INFRAS", "%s/include" % (CWD), CWD, "$Com_Cfg", "$EcuM_Cfg"]
         self.LIBS = ["StdTimer", "EcuM", "MemPool"]

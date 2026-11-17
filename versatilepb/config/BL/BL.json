@@ -1,6 +1,6 @@
 {
-  "class": "BL",
-  "general": {
+  "Class": "BL",
+  "General": {
     "BL_USE_CRC_16": true,
     "BL_USE_APP_INFO": true,
     "BL_USE_APP_INFO_V2": true,
@@ -9,8 +9,8 @@
     "ROD_NUMBER_APP_VERSION": 0,
     "ROD_NUMBER_PROGRAM_DEPENDENCY": 1
   },
-  "memory": {
-    "FlashDriver": { "address": "0x00140000", "size": "4096" },
-    "Flash": [ { "address": "0x00040000", "size": "0x00100000", "sectorSize": 512 } ]
+  "Memory": {
+    "FlashDriver": { "Address": "0x00140000", "Size": "4096" },
+    "Flash": [ { "Address": "0x00040000", "Size": "0x00100000", "SectorSize": 512 } ]
   }
 }

@@ -64,3 +64,6 @@ SECTIONS
     knl_system_stack_top = .;
   } > RAM
 }
+
+/* heap start symbol expected by newlib nosys _sbrk */
+PROVIDE(end = __bss_end__);

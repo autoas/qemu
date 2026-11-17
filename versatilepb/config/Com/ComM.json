@@ -1,17 +1,17 @@
 {
-  "class": "ComM",
-  "chanels" : [
+  "Class": "ComM",
+  "Chanels" : [
     {
-      "name": "CAN0",
-      "type": "CAN",
-      "variant": "FULL",
+      "Name": "CAN0",
+      "Type": "CAN",
+      "Variant": "FULL",
       "IpduGroupIds": ["COM_GROUP_ID_CAN0"]
     }
   ],
-  "users": [
+  "Users": [
     {
-      "name": "User0",
-      "chanels": ["CAN0"]
+      "Name": "User0",
+      "Chanels": ["CAN0"]
     }
   ]
 }

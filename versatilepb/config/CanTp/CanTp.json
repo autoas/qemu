@@ -1,11 +1,11 @@
 {
-  "class": "CanTp",
-  "channels": [
+  "Class": "CanTp",
+  "Channels": [
     {
-      "name": "P2P"
+      "Name": "P2P"
     },
     {
-      "name": "P2A",
+      "Name": "P2A",
       "ComType": "FUNCTIONAL"
     }
   ]

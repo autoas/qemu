@@ -1,27 +1,27 @@
 {
-  "class": "CanIf",
+  "Class": "CanIf",
   "RxPacketPoolSize": 8,
   "RxPacketDataSize": 64,
   "TxPacketPoolSize": 8,
   "TxPacketDataSize": 64,
-  "networks": [
+  "Networks": [
     {
-      "name": "CAN0",
-      "me": "AS",
-      "dbc": "CAN0.dbc",
+      "Name": "CAN0",
+      "Me": "AS",
+      "Dbc": "CAN0.dbc",
       "RxPdus": [
-        { "name": "P2P_RX", "id": "0x731", "hoh": 0, "up": "CanTp" },
-        { "name": "P2A_RX", "id": "0x7DF", "hoh": 0, "up": "CanTp" },
-        { "name": "CANNM0_RX", "id": "0x500", "mask": "0x700", "hoh": 0, "up": "CanNm" },
-        { "name": "XCP_ON_CAN_RX", "id": "0x7A0", "hoh": 0, "up": "Xcp" }
+        { "Name": "P2P_RX", "Id": "0x731", "Hoh": 0, "Up": "CanTp" },
+        { "Name": "P2A_RX", "Id": "0x7DF", "Hoh": 0, "Up": "CanTp" },
+        { "Name": "CANNM0_RX", "Id": "0x500", "Mask": "0x700", "Hoh": 0, "Up": "CanNm" },
+        { "Name": "XCP_ON_CAN_RX", "Id": "0x7A0", "Hoh": 0, "Up": "Xcp" }
       ],
       "TxPdus": [
-        { "name": "P2P_TX", "id": "0x732", "hoh": 0, "up": "CanTp" },
-        { "name": "P2A_TX", "id": "0x732", "hoh": 0, "up": "CanTp" },
-        { "name": "CANNM0_TX", "id": "0x500", "dynamic": true, "hoh": 0, "up": "CanNm" },
-        { "name": "XCP_ON_CAN_TX", "id": "0x7B0", "hoh": 0, "up": "Xcp" }
+        { "Name": "P2P_TX", "Id": "0x732", "Hoh": 0, "Up": "CanTp" },
+        { "Name": "P2A_TX", "Id": "0x732", "Hoh": 0, "Up": "CanTp" },
+        { "Name": "CANNM0_TX", "Id": "0x500", "Dynamic": true, "Hoh": 0, "Up": "CanNm" },
+        { "Name": "XCP_ON_CAN_TX", "Id": "0x7B0", "Hoh": 0, "Up": "Xcp" }
       ],
-      "ignore": ["CanNmUserData"]
+      "Ignore": ["CanNmUserData"]
     }
   ]
 }

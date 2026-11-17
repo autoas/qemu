@@ -1,21 +1,21 @@
 {
-  "class": "Com",
-  "networks": [
+  "Class": "Com",
+  "Networks": [
     {
-      "name": "CAN0",
-      "network": "CAN",
-      "device": "simulator_v2",
-      "port": 0,
-      "baudrate": 500000,
-      "me": "AS",
-      "groups": [
+      "Name": "CAN0",
+      "Network": "CAN",
+      "Device": "simulator_v2",
+      "Port": 0,
+      "Baudrate": 500000,
+      "Me": "AS",
+      "Groups": [
         {
           "SystemTime": ["year", "month", "day", "hour", "minute", "second"]
         }
       ],
-      "use_dbc": true,
-      "dbc": "CAN0.dbc",
-      "trigger": ["CanNmUserData"]
+      "UseDbc": true,
+      "Dbc": "CAN0.dbc",
+      "Trigger": ["CanNmUserData"]
     }
   ]
 }

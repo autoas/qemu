@@ -1,15 +1,15 @@
 {
-  "class": "PduR",
-  "routines": [
+  "Class": "PduR",
+  "Routines": [
     {
-      "name": "P2P_RX",
-      "from": "DoIP",
-      "to": "Dcm"
+      "Name": "P2P_RX",
+      "From": "DoIP",
+      "To": "Dcm"
     },
     {
-      "name": "P2P_TX",
-      "from": "Dcm",
-      "to": "DoIP"
+      "Name": "P2P_TX",
+      "From": "Dcm",
+      "To": "DoIP"
     }
   ]
 }
