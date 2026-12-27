@@ -280,7 +280,7 @@ ApplicationBL = ApplicationCanBL.__bases__[0]
 
 objsLWIPCfg = Glob("config/LWIP/*.c")
 
-objsNet = Glob("bsp/net/*.c")
+objsNet = [o for o in Glob("bsp/net/*.c") if "EthAc" not in str(o)]
 
 objsTcpIpCfg = Glob("config/TcpIp/TcpIp_Cfg.c")
 
