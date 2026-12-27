@@ -49,6 +49,33 @@ objsPci = Glob("bsp/pci/*.c")
 objsApp = Glob("../../../app/main.c") + Glob("../../../app/src/*.c")
 
 
+objsEthAc = Glob("bsp/net/EthAc.c")
+objsEthConfig = Glob("config/Eth/Eth_Config.c")
+objsSmc91 = Glob("bsp/net/smc91c111.c")
+
+
+@register_library
+class LibraryVersatilepbNet(Library):
+    def config(self):
+        self.CPPPATH = ["$INFRAS", "%s/bsp" % (CWD), "%s/../common" % (CWD)]
+        self.source = objsSmc91
+
+
+@register_library
+class LibraryVersatilepbEthAc(Library):
+    def config(self):
+        self.CPPPATH = ["$INFRAS", "$Eth_Cfg", "%s/bsp/net" % (CWD)]
+        self.source = objsEthAc
+        self.LIBS = ["VersatilepbNet"]
+        self.RegisterConfig("Eth", objsEthConfig)
+
+
+libsForVersatilepbCanAppV2 = {
+    "Dcm": Glob("config/Dcm/Dcm.json"),
+    "PduR": Glob("config/Net/PduR.json"),
+    "RoD": Glob("config/RoD/RoD.json") + Glob("config/RoD/*.c"),
+}
+
 libsForVersatilepbCanApp = {
     "CanNm": Glob("config/Com/CanNm.json"),
     "CanSM": Glob("config/Com/CanSM.json"),
@@ -173,14 +200,19 @@ class ApplicationVersatilepbCanApp(Application):
             self.AddPostAction(cmd)
 
     def platform_config(self):
-        self.source += objsKey
+        isV2 = GetOption("net").upper() == "TCPIPV2"
+        if False == isV2:
+            self.source += objsKey
         self.LIBS += ["Versatilepb", "LibC", "OSAL", "Shell"]
         # USE_CAN is needed so that EcuM schedules the CAN driver main functions
         # (Can_MainFunction_Write/Read) and the CAN stack main functions
         # (CanIf/CanTp/Nm).  Without it the emulated serial CAN can only confirm
         # one transmission per received frame, so a multi frame response
         # (e.g. an XCP ShortUpload of more than one DTO) can never be sent.
-        self.Append(CPPDEFINES=["USE_CAN", "USE_SHELL", "USE_STBM_DFT", "USE_STD_TIME_64", "USE_MCU"])
+        defines = ["USE_SHELL", "USE_STBM_DFT", "USE_STD_TIME_64", "USE_MCU"]
+        if False == isV2:
+            defines.append("USE_CAN")
+        self.Append(CPPDEFINES=defines)
         self.Append(CPPDEFINES=["USE_STD_DEBUG", "USE_STD_PRINTF", "BL_FLSDRV_MEMORY_LOW=0x00140000"])
         self.Append(CPPFLAGS=["-mcpu=arm926ej-s", "-marm"])
         self.Append(ASFLAGS=["-mcpu=arm926ej-s", "-marm"])
@@ -189,6 +221,7 @@ class ApplicationVersatilepbCanApp(Application):
         self.signit()
 
     def config(self):
+        isV2 = GetOption("net").upper() == "TCPIPV2"
         # overrides the link layer data length baked into the generated GEN files.
         # LINK_LAYER_DATA_LENGTH and LL_DL are the old transport agnostic names, still honoured.
         canTpLinkLayerDataLength = (
@@ -199,10 +232,32 @@ class ApplicationVersatilepbCanApp(Application):
         self.CPPDEFINES = []
         self.CPPPATH = [f"{RootDir}/app/app/include", "$INFRAS", "%s/include" % (CWD), CWD, "$Com_Cfg", "$EcuM_Cfg"]
         self.LIBS = ["StdTimer", "EcuM", "MemPool"]
-        for libName, source in libsForVersatilepbCanApp.items():
-            self.LIBS.append(libName)
-            self.RegisterConfig(libName, source)
-            self.Append(CPPDEFINES=["USE_%s" % (libName.split(":")[0].upper())])
+        if isV2:
+            # --net=TCPIPV2 brings up the AUTOSAR Eth/EthIf/TcpIpV2/SoAdV2/DoIP stack on
+            # the SMSC 91C111 controller through the board's EthAc.c adapter.
+            os.environ["SSAS_NET_V2"] = "1"
+            try:
+                netSrc = self.Generate(
+                    ["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)]
+                )
+            finally:
+                os.environ["SSAS_NET_V2"] = "0"
+            self.RegisterConfig("TcpIpV2", netSrc["TcpIpV2"])
+            self.RegisterConfig("EthIf", netSrc["EthIf"])
+            libs = dict(libsForVersatilepbCanAppV2)
+            libs["SoAd"] = netSrc["SoAd"] + netSrc["MemCluster"]
+            libs["DoIP"] = netSrc["DoIP"]
+            for libName, source in libs.items():
+                self.LIBS.append(libName)
+                self.RegisterConfig(libName, source)
+                self.Append(CPPDEFINES=["USE_%s" % (libName.split(":")[0].upper())])
+            self.LIBS += ["Eth", "EthIf", "VersatilepbEthAc", "TcpIpV2"]
+            self.CPPPATH += ["$Eth_Cfg", "$EthIf_Cfg", "$TcpIpV2_Cfg", "$SoAd_Cfg"]
+        else:
+            for libName, source in libsForVersatilepbCanApp.items():
+                self.LIBS.append(libName)
+                self.RegisterConfig(libName, source)
+                self.Append(CPPDEFINES=["USE_%s" % (libName.split(":")[0].upper())])
         source = self.Generate(["%s/config/OS/OsMem.json" % (CWD)])
         self.source = source["MemCluster"] + objsApp
         self.platform_config()
@@ -244,49 +299,76 @@ class ApplicationVersatilepbDoIPBL(ApplicationBL):
     compiler = "QemuVersatilepbGCC"
 
     def gencfg(self):
-        source = self.Generate(
-            ["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)]
-        )
-        self.libsForBL.update(
-            {
-                "SoAd": source["SoAd"] + source["MemCluster"],
-                "DoIP": source["DoIP"],
-            }
-        )
+        isV2 = GetOption("net").upper() == "TCPIPV2"
+        if isV2:
+            os.environ["SSAS_NET_V2"] = "1"
+            try:
+                netSrc = self.Generate(
+                    ["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)]
+                )
+            finally:
+                os.environ["SSAS_NET_V2"] = "0"
+            self.RegisterConfig("TcpIpV2", netSrc["TcpIpV2"])
+            self.RegisterConfig("EthIf", netSrc["EthIf"])
+            # the legacy lwIP-based TcpIp config must not be built for the V2 stack
+            self.libsForBL.pop("TcpIp", None)
+            self.libsForBL.update(
+                {
+                    "SoAd": netSrc["SoAd"] + netSrc["MemCluster"],
+                    "DoIP": netSrc["DoIP"],
+                }
+            )
+        else:
+            source = self.Generate(
+                ["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)]
+            )
+            self.libsForBL.update(
+                {
+                    "SoAd": source["SoAd"] + source["MemCluster"],
+                    "DoIP": source["DoIP"],
+                }
+            )
 
     def platform_config(self):
-        # The TcpIp module of infras is reused as it is (it is written against the lwIP socket
-        # API); the platform only provides TcpIp_Config: the SMSC 91C111 driver + netif bring
-        # up, and the main function that pumps the stack, because there is no OS and hence no
-        # lwIP tcpip thread on this target (LWIP_TCPIP_CORE_LOCKING, see config/LWIP).
+        isV2 = GetOption("net").upper() == "TCPIPV2"
         # BL_RECOVERY_MODE keeps the bootloader running as a pure DoIP programming target.
-        self.LIBS += ["Versatilepb", "LibC", "LWIP"]
-        self.Append(
-            CPPDEFINES=[
-                "USE_STD_DEBUG",
-                "USE_STD_PRINTF",
-                "BL_RECOVERY_MODE",
-            ]
-        )
+        self.LIBS += ["Versatilepb", "LibC"]
+        defines = ["USE_STD_DEBUG", "USE_STD_PRINTF", "BL_RECOVERY_MODE"]
+        if isV2:
+            # --net=TCPIPV2 brings up the AUTOSAR Eth/EthIf/TcpIpV2/SoAdV2/DoIP stack on
+            # the SMSC 91C111 controller through the board's EthAc.c adapter.
+            self.LIBS += ["VersatilepbEthAc", "Eth", "EthIf", "TcpIpV2"]
+            defines.append("USE_SOADV2")
+            self.CPPPATH += ["$Eth_Cfg", "$EthIf_Cfg", "$TcpIpV2_Cfg", "$SoAd_Cfg"]
+        else:
+            # The legacy TcpIp module of infras is written against the lwIP socket API;
+            # the platform only provides TcpIp_Config: the SMSC 91C111 driver + netif
+            # bring up, and the main function that pumps the stack, because there is no
+            # OS and hence no lwIP tcpip thread on this target (LWIP_TCPIP_CORE_LOCKING).
+            self.LIBS += ["LWIP"]
+        self.Append(CPPDEFINES=defines)
         self.Append(CPPFLAGS=["-mcpu=arm926ej-s", "-marm"])
         self.Append(ASFLAGS=["-mcpu=arm926ej-s", "-marm"])
         self.Append(
             LINKFLAGS=["-T", "%s/linker-boot.lds" % (CWD), "-Map", "%s/VersatilepbDoIPBL.map" % (BUILD_DIR)]
         )
-        self.RegisterConfig(
-            "LWIP",
-            objsLWIPCfg,
-            CPPPATH="%s/config/LWIP" % (CWD),
-        )
+        if not isV2:
+            self.RegisterConfig(
+                "LWIP",
+                objsLWIPCfg,
+                CPPPATH="%s/config/LWIP" % (CWD),
+            )
         self.CPPPATH += ["%s/bsp" % (CWD), "%s/bsp/net" % (CWD)]
-        self.source += objsAsm + objsNet
+        self.source += objsAsm + ([] if isV2 else objsNet)
 
     def config(self):
-        self.libsForBL = libsForVersatilepbDoIPBL
+        isV2 = GetOption("net").upper() == "TCPIPV2"
+        self.libsForBL = dict(libsForVersatilepbDoIPBL)
         self.gencfg()
         super().config()
-        # the TcpIp config includes the netif and the driver header of this board
-        self.RegisterConfig("TcpIp", objsTcpIpCfg, force=True, CPPPATH="%s/bsp/net" % (CWD))
+        if not isV2:
+            # the TcpIp config includes the netif and the driver header of this board
+            self.RegisterConfig("TcpIp", objsTcpIpCfg, force=True, CPPPATH="%s/bsp/net" % (CWD))
         self.platform_config()
 
 

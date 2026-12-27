@@ -20,7 +20,7 @@
         },
         {
             "Name": "ProgramDependency",
-            "Crc": "0x8f38",
+            "Crc": "0x5609",
             "Data": [
                 { "Name": "callout", "Type": "function",
                     "Value": "BL_CheckProgramDependency",

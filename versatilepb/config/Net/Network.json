@@ -1,5 +1,12 @@
 {
   "Class": "Net",
+  "TcpIp": {
+    "IpAddr": "10.0.2.15",
+    "Netmask": "255.255.255.0",
+    "DefaultRouter": "10.0.2.2",
+    "PhysAddr": "52:54:00:12:34:56",
+    "Mtu": 1500
+  },
   "Modules": [
     {
       "Name": "DoIp",
