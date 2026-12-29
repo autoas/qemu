@@ -235,17 +235,13 @@ class ApplicationVersatilepbCanApp(Application):
         if isV2:
             # --net=TCPIPV2 brings up the AUTOSAR Eth/EthIf/TcpIpV2/SoAdV2/DoIP stack on
             # the SMSC 91C111 controller through the board's EthAc.c adapter.
-            os.environ["SSAS_NET_V2"] = "1"
-            try:
-                netSrc = self.Generate(
-                    ["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)]
-                )
-            finally:
-                os.environ["SSAS_NET_V2"] = "0"
+            netSrc = self.Generate(
+                ["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)]
+            )
             self.RegisterConfig("TcpIpV2", netSrc["TcpIpV2"])
             self.RegisterConfig("EthIf", netSrc["EthIf"])
             libs = dict(libsForVersatilepbCanAppV2)
-            libs["SoAd"] = netSrc["SoAd"] + netSrc["MemCluster"]
+            libs["SoAd"] = netSrc["SoAdV2"] + netSrc["MemCluster"]
             libs["DoIP"] = netSrc["DoIP"]
             for libName, source in libs.items():
                 self.LIBS.append(libName)
@@ -301,20 +297,16 @@ class ApplicationVersatilepbDoIPBL(ApplicationBL):
     def gencfg(self):
         isV2 = GetOption("net").upper() == "TCPIPV2"
         if isV2:
-            os.environ["SSAS_NET_V2"] = "1"
-            try:
-                netSrc = self.Generate(
-                    ["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)]
-                )
-            finally:
-                os.environ["SSAS_NET_V2"] = "0"
+            netSrc = self.Generate(
+                ["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)]
+            )
             self.RegisterConfig("TcpIpV2", netSrc["TcpIpV2"])
             self.RegisterConfig("EthIf", netSrc["EthIf"])
             # the legacy lwIP-based TcpIp config must not be built for the V2 stack
             self.libsForBL.pop("TcpIp", None)
             self.libsForBL.update(
                 {
-                    "SoAd": netSrc["SoAd"] + netSrc["MemCluster"],
+                    "SoAd": netSrc["SoAdV2"] + netSrc["MemCluster"],
                     "DoIP": netSrc["DoIP"],
                 }
             )
